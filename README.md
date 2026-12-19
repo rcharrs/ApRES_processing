@@ -20,7 +20,7 @@ PlotAmp(spc);
 
 tsp_out = tsp(spc, 'plot', 1, 'interval', 6);
 
-## SCRIPTS USED TO PROCESS ROI BAUDOUIN DATA
+## SCRIPTS used to process Roi Baudouin data.
 The following steps show the scripts used to process the Roi Baudouin data. This README shows the codes for the time series of the instrument ApRES2025 (see Charrassin et al., in prep).
 
 ### Step 1: Stacking data in a time series.
