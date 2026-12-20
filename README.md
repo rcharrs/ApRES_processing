@@ -1,6 +1,6 @@
 # ApRES_processing
 
-MATLAB scripts to process ApRES time series and surveys. For time series, the repository goes from raw data to basal melt rate time series. The method tracks the ice base reflection and compares it to an internal layer, so that the ice thickness change is independent of surface and firn processes.
+MATLAB scripts to process ApRES (phase-sensitive FMCW radar, 200-400 MHz) time series. The repository goes from raw data to basal melt rate time series. The method tracks the ice base reflection and compares it to an internal layer, so that the ice thickness change is independent of surface and firn processes.
 
 ## Preliminary checks
 
