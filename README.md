@@ -1,44 +1,91 @@
 # ApRES_processing
-Repository of MATLAB scripts used to process ApRES time series and surveys. The repository includes codes to process ApRES time series, from raw data to basal melt time series. The method identify the ice base reflection and compare it to internal layers to estimate the ice thickness change. 
 
-## PRELIMINARY CHECK.
-The following steps show preliminary scripts to check the quality of the data and preliminary process the data. Codes by Keith Nicholls.
+MATLAB scripts to process ApRES time series and surveys. For time series, the repository goes from raw data to basal melt rate time series. The method tracks the ice base reflection and compares it to an internal layer, so that the ice thickness change is independent of surface and firn processes.
 
-### Step 1: Visual check of the ApRES bursts.
-% Preliminary plot of the amplitude and phase of data files. 
+## Preliminary checks
+
+Quick quality checks and first processing of the data (codes by Keith Nicholls).
+
+### Step 1: Visual check of the bursts
+
+```matlab
+% Plot amplitude and phase of the data files
 fmcw_plot;
+```
 
-### Step 2: Stacking data in a time series.
-% This function is computing the spectra from each burst in a set of ApRES data.
+### Step 2: Stack the bursts into a time series
+
+```matlab
+% Compute the spectrum of each burst in a set of ApRES data
 spc = calc_spectra('files', 0, 'dmax', 1300);
+```
 
-### Step 3: Visualize the amplitude of the spectra.
+### Step 3: Plot the amplitude of the spectra
+
+```matlab
 PlotAmp(spc);
+```
 
-### Step 4: Time series processing.
-% Output plot shows: (TOP) Stack of time series of displacements, interval depth has been set up at 6 in the code above; (BOTTOM LEFT) First and last amplitude; (BOTTOM MIDDLE) Vertical velocity measured for each depth interval; (BOTTOM RIGHT) Average correlation amplitude for each depth interval.
+### Step 4: Time series processing
 
+```matlab
 tsp_out = tsp(spc, 'plot', 1, 'interval', 6);
+```
 
-## SCRIPTS used to process Roi Baudouin data.
-The following steps show the scripts used to process the Roi Baudouin data. This README shows the codes for the time series of the instrument ApRES2025 (see Charrassin et al., in prep).
+The output figure shows:
+- **Top:** stack of displacement time series (depth interval set to 6 m above).
+- **Bottom left:** first and last amplitude.
+- **Bottom middle:** vertical velocity for each depth interval.
+- **Bottom right:** mean correlation amplitude for each depth interval.
 
-### Step 1: Stacking data in a time series.
+## Roi Baudouin 2025 time series
+
+Scripts used to process the ApRES2025 time series at Roi Baudouin (see Charrassin et al., in prep).
+
+### Step 1: Stack the bursts into a time series
+
+```matlab
 spc_rb_2025 = calc_spectra('files', 0, 'dmax', 1300);
+```
 
-### Step 2: Process the time series from spectra to basal melt rates.
-% The method includes tracking the peak of the ice base reflection and of a chosen internal layer. Subtracting the thinning rate of the internal layer from the thinning rate of the ice base to be independent of surface processes. Correcting the remaining signal from the tide (3-day averaged). Smoothing of the signal (7-days and 16-days average. Correcting form the vertical strain rate.
+### Step 2: From spectra to basal melt rate
 
-Analyze_rb_2025;
+```matlab
+Analyse_rb_2025;
+```
 
-OUTPUTS:
+Before running, edit the script:
+- `DIR`: path to your data folder (it needs `PLOT/` and `RESULTS/` subfolders).
+- `Name`: label used in output file names (e.g. `'rb'`).
+- Depth ranges (m) where reflectors are tracked: `lim1_B`/`lim2_B` (ice base), `lim1_I`/`lim2_I` (internal layer), `lim1_vs`/`lim2_vs` (vertical strain rate).
 
-cr_cln_lpf: Compression rate corrected from tides and spikes.
-t_cr: Time corresponding to the compression rate.
-tr_melt: Basal melt rate.
-t_melt: Time corresponding to the basal melt rate.
+The method:
+1. **Track** the peak of the ice base reflection and of a chosen internal layer to get their thinning rates.
+2. **Clean** the signals: remove spikes (high-pass filter + threshold, then linear interpolation) and low-pass filter.
+3. **Remove tides** with a 3-day low-pass filter. A 7-day and a 16-day version are also computed.
+4. **Correct for surface and firn changes** by subtracting the thinning rate of the internal layer from that of the ice base.
+5. **Compute the vertical strain (compression) rate** of internal layers not affected by surface, firn or melt processes, then clean it and filter it at 3 days.
+6. **Compute the basal melt rate**, correcting for vertical strain.
 
-Options: If the internal layers are noisy because of the quality of the bursts/signal too weak, use tr_m_melt (using the mean of the internal layer) or tr_t_melt (using the trend of the internal layers).
+### Outputs
 
+Saved in `DIR/RESULTS`:
 
+| Variable | Description |
+|---|---|
+| `cr_cln_lpf` | Compression rate, corrected for tides and spikes |
+| `t_cr` | Time of the compression rate |
+| `tr_melt` | Basal melt rate (m/yr) |
+| `t_melt` | Time of the basal melt rate |
 
+### Options
+
+If the internal layer is noisy (weak signal or poor burst quality), use an alternative correction for the surface signal:
+- `tr_melt_m`: uses the **mean** of the internal layer thinning rate.
+- `tr_melt_t`: uses the **linear trend** of the internal layer thinning rate.
+
+These are computed in the script but not saved by default.
+
+## Requirements
+
+MATLAB, plus the ApRES toolbox functions (`calc_spectra`, `tsp`, `TrackPeakCross`, etc.) and the helper functions `cheb`, `interpnan` and `PlotTidalLines` on your path.
