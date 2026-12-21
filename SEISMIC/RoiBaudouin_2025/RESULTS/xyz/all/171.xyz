@@ -1,0 +1,2 @@
+id, X, Y, Seabed (ms), Ice base (ms), Ice thickness - radar (m), Surface - DEM (m), Water column - seis (m), Water column - radar (m), Ice base (m), Seabed -seis (m), Seabed - seis+radar (m)
+171, 944409.05, 1863354.81, 660.88, 332.75, 623.83, 62.50, 234.71, 237.87, -561.33, -796.04, -799.20
